@@ -71,6 +71,7 @@ namespace CancerGame.Editor
                 SceneBuilderM2.LoadSprite("Sprite_CellHealthyTissue.png"),
                 SceneBuilderM2.LoadSprite("Sprite_FuelCapsule.png"),
                 SceneBuilderM2.LoadSprite("Shape_Circle.png"),
+                SceneBuilderM2.LoadSprite("UI_RoundedRect.png"),
                 scoreTxt, heartsTxt, fuelFill,
                 resOverlay.gameObject, resTitle, resDetail, resBtn);
 

@@ -22,6 +22,7 @@ namespace CancerGame.Minigames.MG1
         [SerializeField] private Sprite healthyCellSprite;
         [SerializeField] private Sprite fuelCapsuleSprite;
         [SerializeField] private Sprite circleSprite;
+        [SerializeField] private Sprite wallSprite;
 
         [Header("HUD References")]
         [SerializeField] private TMP_Text scoreText;
@@ -64,7 +65,7 @@ namespace CancerGame.Minigames.MG1
         private float _targetPlayerX;
 
         public void WireReferences(
-            Sprite pill, Sprite cancer, Sprite healthy, Sprite fuel, Sprite circle,
+            Sprite pill, Sprite cancer, Sprite healthy, Sprite fuel, Sprite circle, Sprite wall,
             TMP_Text scoreTxt, TMP_Text heartsTxt, Image fuelFill,
             GameObject resOverlay, TMP_Text resTitle, TMP_Text resDetail, Button resBtn)
         {
@@ -73,6 +74,7 @@ namespace CancerGame.Minigames.MG1
             healthyCellSprite = healthy;
             fuelCapsuleSprite = fuel;
             circleSprite = circle;
+            wallSprite = wall;
             scoreText = scoreTxt;
             heartsText = heartsTxt;
             fuelFillBar = fuelFill;
@@ -124,7 +126,7 @@ namespace CancerGame.Minigames.MG1
         {
             var obj = new GameObject(objName);
             var sr = obj.AddComponent<SpriteRenderer>();
-            sr.sprite = circleSprite;
+            sr.sprite = wallSprite != null ? wallSprite : circleSprite;
             sr.color = col;
             sr.sortingOrder = 1;
             return obj.transform;
@@ -132,11 +134,11 @@ namespace CancerGame.Minigames.MG1
 
         private void GetCorridorAtPhase(float phase, out float center, out float halfCorridor)
         {
-            float baseHalf = _isColonMode ? 1.85f : 1.62f;
-            float widthWave = Mathf.Sin(phase * 0.7f) * 0.28f;
-            halfCorridor = Mathf.Clamp(baseHalf + widthWave, 1.25f, _worldHalfWidth - 0.45f);
-            float maxShift = Mathf.Max(0.15f, _worldHalfWidth - halfCorridor - 0.35f);
-            center = Mathf.Sin(phase * 0.45f) * maxShift;
+            float baseHalf = _isColonMode ? 1.85f : 1.65f;
+            float widthWave = Mathf.Sin(phase * 0.65f) * 0.25f;
+            halfCorridor = Mathf.Clamp(baseHalf + widthWave, 1.30f, Mathf.Min(2.15f, _worldHalfWidth - 0.35f));
+            float maxShift = Mathf.Clamp(_worldHalfWidth - halfCorridor - 0.35f, 0.20f, 0.75f);
+            center = Mathf.Sin(phase * 0.42f) * maxShift;
         }
 
         private void PositionWallPair(Transform lw, Transform rw, float y, float phase)
@@ -145,18 +147,24 @@ namespace CancerGame.Minigames.MG1
             float leftEdge = center - halfCorridor;
             float rightEdge = center + halfCorridor;
 
-            float wallVisualWidth = 2.6f;
+            float wallVisualWidth = 10f;
             lw.position = new Vector3(leftEdge - wallVisualWidth * 0.5f, y, 0f);
-            lw.localScale = new Vector3(wallVisualWidth, _wallSliceHeight * 1.15f, 1f);
+            lw.localScale = new Vector3(wallVisualWidth, _wallSliceHeight * 1.12f, 1f);
 
             rw.position = new Vector3(rightEdge + wallVisualWidth * 0.5f, y, 0f);
-            rw.localScale = new Vector3(wallVisualWidth, _wallSliceHeight * 1.15f, 1f);
+            rw.localScale = new Vector3(wallVisualWidth, _wallSliceHeight * 1.12f, 1f);
         }
 
         private void SpawnPlayer()
         {
+            float startY = -3.1f;
+            float startPhase = (startY + 6f) * 0.45f / _wallSliceHeight;
+            GetCorridorAtPhase(startPhase, out float startCenter, out _);
+            _targetPlayerX = startCenter;
+            _invulnTimer = 0.8f;
+
             _playerObj = new GameObject("PlayerPill");
-            _playerObj.transform.position = new Vector3(0f, -3.1f, 0f);
+            _playerObj.transform.position = new Vector3(startCenter, startY, 0f);
             _playerObj.transform.localScale = new Vector3(0.45f, 0.45f, 1f);
 
             _playerSr = _playerObj.AddComponent<SpriteRenderer>();
