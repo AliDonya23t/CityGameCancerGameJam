@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/01_OutsideHub.unity
     guid: bb669f7713721b6449efd78430425a99
+  - enabled: 1
+    path: Assets/_Project/Scenes/02_MG1_PillRiver.unity
+    guid: 2619114d7ebdb29468d4c8075c73c1db
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

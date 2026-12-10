@@ -8,6 +8,7 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+/.utmp/
 /[Aa]ssets/AssetStoreTools*
 
 # Visual Studio / IDE / generated project files
