@@ -35,11 +35,6 @@ namespace CancerGame.Editor
 
             BuildBootAndMenuScene();
             BuildOutsideHubScene();
-            UpdateBuildSettings(new[]
-            {
-                $"{ScenesDir}/{SceneNames.BootAndMenu}.unity",
-                $"{ScenesDir}/{SceneNames.OutsideHub}.unity"
-            });
 
             EditorSceneManager.OpenScene($"{ScenesDir}/{SceneNames.BootAndMenu}.unity", OpenSceneMode.Single);
             AssetDatabase.SaveAssets();
@@ -101,6 +96,7 @@ namespace CancerGame.Editor
             cam.backgroundColor = bgColor;
             camObj.transform.position = new Vector3(0f, 0f, -10f);
             camObj.AddComponent<AudioListener>();
+            camObj.AddComponent<PortraitAspectEnforcer>();
 
             var esObj = new GameObject("EventSystem");
             esObj.AddComponent<EventSystem>();
@@ -108,7 +104,10 @@ namespace CancerGame.Editor
 
             var canvasObj = new GameObject("Canvas");
             var canvas = canvasObj.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = cam;
+            canvas.planeDistance = 5f;
+            canvas.sortingOrder = 20;
             var scaler = canvasObj.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 1920f);
@@ -116,11 +115,9 @@ namespace CancerGame.Editor
             scaler.matchWidthOrHeight = 0.5f;
             canvasObj.AddComponent<GraphicRaycaster>();
 
-            // Full background image
             var bgPanel = CreatePanel(canvasObj.transform, "Background", bgColor, null);
             StretchFull(bgPanel);
 
-            // Safe area root
             var safeObj = new GameObject("SafeAreaRoot", typeof(RectTransform));
             safeObj.transform.SetParent(canvasObj.transform, false);
             var safeRect = safeObj.GetComponent<RectTransform>();
@@ -160,47 +157,86 @@ namespace CancerGame.Editor
                 LoadSprite("Character_3_Bald.png")
             };
 
-            // 1. Title Panel
+            // 0. Intro 5-Second Reading Notice Splash Panel
+            var introPanel = CreatePanel(safeRoot, "IntroSplashPanel", WarmBg, null);
+            StretchFull(introPanel);
+
+            var introCard = CreatePanel(introPanel, "IntroCard", CardBg, rounded);
+            SetAnchors(introCard, 0.08f, 0.32f, 0.92f, 0.72f);
+
+            var introAccent = CreatePanel(introCard, "IntroAccent", PrimaryTeal, rounded);
+            SetAnchors(introAccent, 0.08f, 0.89f, 0.92f, 0.93f);
+
+            CreatePersianText(introCard, "IntroHeading", "پیش از شروع", 44, true, PrimaryTeal, TextAlignmentOptions.Center,
+                0.08f, 0.72f, 0.92f, 0.86f);
+            CreatePersianText(introCard, "IntroMessage",
+                "دوست عزیزم برای تجربه‌ی بهتر لطفاً متن‌های کوتاه فارسی ای که می‌بینی رو مطالعه کن",
+                40, false, SoftSlate, TextAlignmentOptions.Center,
+                0.08f, 0.28f, 0.92f, 0.70f);
+
+            var progBg = CreatePanel(introCard, "ProgressBg", SoftBorder, rounded);
+            SetAnchors(progBg, 0.14f, 0.12f, 0.86f, 0.17f);
+            var progFillRect = CreatePanel(progBg, "ProgressFill", PrimaryTeal, rounded);
+            StretchFull(progFillRect);
+            Image progFillImg = progFillRect.GetComponent<Image>();
+            progFillImg.type = Image.Type.Filled;
+            progFillImg.fillMethod = Image.FillMethod.Horizontal;
+            progFillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
+            progFillImg.fillAmount = 0f;
+
+            // 1. Title Panel (NO character picture; morale & hope informational card instead)
             var titlePanel = CreatePanel(safeRoot, "TitlePanel", Color.clear, null);
             StretchFull(titlePanel);
-
-            // Character preview on title screen
-            var heroImgObj = new GameObject("HeroPreview", typeof(RectTransform), typeof(Image));
-            heroImgObj.transform.SetParent(titlePanel, false);
-            var heroRect = heroImgObj.GetComponent<RectTransform>();
-            SetAnchors(heroRect, 0.2f, 0.44f, 0.8f, 0.82f);
-            var heroImg = heroImgObj.GetComponent<Image>();
-            heroImg.sprite = LoadSprite("Character_0_Normal.png");
-            heroImg.preserveAspect = true;
+            titlePanel.gameObject.SetActive(false);
 
             CreatePersianText(titlePanel, "TitleHeading", "مسیر درمان", 82, true, SoftSlate, TextAlignmentOptions.Center,
-                0.08f, 0.83f, 0.92f, 0.93f);
-            CreatePersianText(titlePanel, "SubtitleText", "روایت همدلانه و واقعی همراهی در مسیر درمان سرطان", 36, false, MutedSlate, TextAlignmentOptions.Center,
-                0.08f, 0.34f, 0.92f, 0.43f);
+                0.08f, 0.82f, 0.92f, 0.93f);
+            CreatePersianText(titlePanel, "SubtitleText", "به امید روزی که دیو سرطان شکست بخورد", 38, true, PrimaryTeal, TextAlignmentOptions.Center,
+                0.08f, 0.72f, 0.92f, 0.81f);
+
+            // Morale & Cancer Overview Card (replaces character picture)
+            var infoCard = CreatePanel(titlePanel, "CancerMoraleInfoCard", CardBg, rounded);
+            SetAnchors(infoCard, 0.07f, 0.34f, 0.93f, 0.69f);
+            var infoAccent = CreatePanel(infoCard, "InfoAccent", PrimaryTeal, rounded);
+            SetAnchors(infoAccent, 0.06f, 0.91f, 0.94f, 0.95f);
+
+            CreatePersianText(infoCard, "InfoTitle", "نقش روحیه در درمان سرطان", 40, true, SoftSlate, TextAlignmentOptions.Center,
+                0.06f, 0.74f, 0.94f, 0.89f);
+            CreatePersianText(infoCard, "InfoBody",
+                "سرطان در بسیاری از موارد در آغاز پنهان است و درمان آن با دارو و پرتو همراه با عوارض طبیعی و گذرا پیش می‌رود. اما پژوهش‌ها و تجربه‌ی بیماران نشان می‌دهد هرچه روحیه‌ی فرد بالاتر و امیدش زنده‌تر باشد، بدن آرام‌تر با درمان همراه می‌شود و مسیر مبارزه آسان‌تر پیش می‌رود.",
+                32, false, MutedSlate, TextAlignmentOptions.Center,
+                0.07f, 0.08f, 0.93f, 0.72f);
 
             var startBtn = CreateButton(titlePanel, "StartButton", "شروع مسیر", PrimaryTeal, Color.white, 48, rounded,
-                0.14f, 0.16f, 0.86f, 0.26f);
+                0.14f, 0.18f, 0.86f, 0.28f);
 
-            CreatePersianText(titlePanel, "EmpathyFootnote", "بدون باخت، بدون استرس؛ فقط همراهی با روند واقعی درمان", 28, false, MutedSlate, TextAlignmentOptions.Center,
-                0.08f, 0.08f, 0.92f, 0.14f);
+            CreatePersianText(titlePanel, "EmpathyFootnote",
+                "بخش بزرگی از درمان سرطان با روحیه‌ی بالا و از درون اتفاق می‌افتد",
+                28, false, MutedSlate, TextAlignmentOptions.Center,
+                0.06f, 0.07f, 0.94f, 0.15f);
 
-            // 2. Cancer Select Panel
+            // 2. Cancer Select Panel (NO character picture; updated heading + morale note)
             var selectPanel = CreatePanel(safeRoot, "CancerSelectPanel", Color.clear, null);
             StretchFull(selectPanel);
             selectPanel.gameObject.SetActive(false);
 
-            CreatePersianText(selectPanel, "SelectHeading", "انتخاب نوع سرطان", 62, true, SoftSlate, TextAlignmentOptions.Center,
-                0.08f, 0.84f, 0.92f, 0.94f);
-            CreatePersianText(selectPanel, "SelectHint", "هر سرطان مسیر درمانی و عوارض واقعی خودش را دارد", 32, false, MutedSlate, TextAlignmentOptions.Center,
-                0.08f, 0.77f, 0.92f, 0.84f);
+            CreatePersianText(selectPanel, "SelectHeading", "با کدوم سرطان می‌خوای بجنگی؟", 54, true, SoftSlate, TextAlignmentOptions.Center,
+                0.06f, 0.86f, 0.94f, 0.95f);
+
+            var selectInfoBox = CreatePanel(selectPanel, "SelectMoraleBox", new Color(0.92f, 0.96f, 0.97f, 1f), rounded);
+            SetAnchors(selectInfoBox, 0.07f, 0.71f, 0.93f, 0.845f);
+            CreatePersianText(selectInfoBox, "SelectHint",
+                "هر سرطان مسیر درمانی و عوارض خودش را دارد، اما در همه‌ی آن‌ها هرچه روحیه‌ات بالاتر باشد، درمان آسان‌تر و مؤثرتر پیش می‌رود.",
+                27, false, SoftSlate, TextAlignmentOptions.Center,
+                0.05f, 0.08f, 0.95f, 0.92f);
 
             var lungProfile = gm.cancerProfiles[0];
             var colonProfile = gm.cancerProfiles[1];
             var leukemiaProfile = gm.cancerProfiles[2];
 
-            Button lungBtn = CreateCancerCard(selectPanel, "LungCard", lungProfile, rounded, 0.08f, 0.54f, 0.92f, 0.73f);
-            Button colonBtn = CreateCancerCard(selectPanel, "ColonCard", colonProfile, rounded, 0.08f, 0.32f, 0.92f, 0.51f);
-            Button leukemiaBtn = CreateCancerCard(selectPanel, "LeukemiaCard", leukemiaProfile, rounded, 0.08f, 0.10f, 0.92f, 0.29f);
+            Button lungBtn = CreateCancerCard(selectPanel, "LungCard", lungProfile, rounded, 0.07f, 0.50f, 0.93f, 0.68f);
+            Button colonBtn = CreateCancerCard(selectPanel, "ColonCard", colonProfile, rounded, 0.07f, 0.29f, 0.93f, 0.47f);
+            Button leukemiaBtn = CreateCancerCard(selectPanel, "LeukemiaCard", leukemiaProfile, rounded, 0.07f, 0.08f, 0.93f, 0.26f);
 
             // 3. Cancer Brief Panel
             var briefPanel = CreatePanel(safeRoot, "CancerBriefPanel", Color.clear, null);
@@ -215,9 +251,8 @@ namespace CancerGame.Editor
 
             TMP_Text briefTitle = CreatePersianText(briefCard, "BriefTitle", "تومور ریه", 56, true, SoftSlate, TextAlignmentOptions.Center,
                 0.06f, 0.76f, 0.94f, 0.90f);
-            TMP_Text briefBody = CreatePersianText(briefCard, "BriefBody", "", 38, false, SoftSlate, TextAlignmentOptions.Right,
-                0.08f, 0.18f, 0.92f, 0.74f);
-            briefBody.enableWordWrapping = true;
+            TMP_Text briefBody = CreatePersianText(briefCard, "BriefBody", "", 36, false, SoftSlate, TextAlignmentOptions.Right,
+                0.08f, 0.16f, 0.92f, 0.74f);
 
             Button briefConfirmBtn = CreateButton(briefPanel, "BriefConfirmButton", "ورود به مسیر درمان", PrimaryTeal, Color.white, 44, rounded,
                 0.12f, 0.12f, 0.88f, 0.21f);
@@ -228,6 +263,7 @@ namespace CancerGame.Editor
             var controllerObj = new GameObject("MenuController");
             var menuCtrl = controllerObj.AddComponent<MenuController>();
             menuCtrl.WireReferences(
+                introPanel.gameObject, progFillImg,
                 titlePanel.gameObject, selectPanel.gameObject, briefPanel.gameObject,
                 startBtn, lungBtn, colonBtn, leukemiaBtn,
                 briefTitle, briefBody, briefAccent, briefBackBtn, briefConfirmBtn);
@@ -249,7 +285,6 @@ namespace CancerGame.Editor
             TMP_Text turnBadge = CreatePersianText(topCard, "TurnBadge", "آغاز دوره", 30, true, PrimaryTeal, TextAlignmentOptions.Left,
                 0.05f, 0.64f, 0.36f, 0.92f);
 
-            // Battery container (10 segments)
             var batFrame = CreatePanel(topCard, "DiseaseBattery", new Color(0.93f, 0.94f, 0.95f, 1f), rounded);
             SetAnchors(batFrame, 0.05f, 0.28f, 0.95f, 0.58f);
             var hlg = batFrame.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -273,40 +308,39 @@ namespace CancerGame.Editor
             var batView = batFrame.gameObject.AddComponent<DiseaseBatteryView>();
             batView.SetReferences(bars, batteryStatus);
 
-            // Upper-mid 15%: Character Dialogue Bubble + Outcome Badge
+            // Upper-mid 17%: Character Dialogue Bubble + Outcome Badge
             var dlgCard = CreatePanel(safeRoot, "DialogueBubble", CardBg, rounded);
-            SetAnchors(dlgCard, 0.04f, 0.65f, 0.96f, 0.815f);
-            TMP_Text dlgText = CreatePersianText(dlgCard, "DialogueText", "", 34, false, SoftSlate, TextAlignmentOptions.Center,
-                0.05f, 0.24f, 0.95f, 0.92f);
-            dlgText.enableWordWrapping = true;
+            SetAnchors(dlgCard, 0.04f, 0.64f, 0.96f, 0.818f);
+            TMP_Text dlgText = CreatePersianText(dlgCard, "DialogueText", "", 31, false, SoftSlate, TextAlignmentOptions.Center,
+                0.05f, 0.24f, 0.95f, 0.94f);
 
             var outcomeBadge = CreatePanel(dlgCard, "LastOutcomeBadge", new Color(0.91f, 0.95f, 0.97f, 1f), rounded);
-            SetAnchors(outcomeBadge, 0.06f, 0.04f, 0.94f, 0.23f);
+            SetAnchors(outcomeBadge, 0.06f, 0.04f, 0.94f, 0.22f);
             TMP_Text outcomeTxt = CreatePersianText(outcomeBadge, "LastOutcomeText", "", 24, true, PrimaryTeal, TextAlignmentOptions.Center,
                 0.03f, 0.05f, 0.97f, 0.95f);
             outcomeBadge.gameObject.SetActive(false);
 
-            // Center 50%: Head-to-Toe Full Character Figure
+            // Center 45%: Head-to-Toe Full Character Figure
             var charZone = CreatePanel(safeRoot, "CharacterZone", Color.clear, null);
-            SetAnchors(charZone, 0.08f, 0.19f, 0.92f, 0.64f);
+            SetAnchors(charZone, 0.08f, 0.185f, 0.92f, 0.63f);
 
             var charObj = new GameObject("CharacterImage", typeof(RectTransform), typeof(Image));
             charObj.transform.SetParent(charZone, false);
             var charRect = charObj.GetComponent<RectTransform>();
-            SetAnchors(charRect, 0.08f, 0.10f, 0.92f, 0.98f);
+            SetAnchors(charRect, 0.08f, 0.11f, 0.92f, 0.98f);
             var charImg = charObj.GetComponent<Image>();
             charImg.sprite = LoadSprite("Character_0_Normal.png");
             charImg.preserveAspect = true;
 
-            TMP_Text stageTxt = CreatePersianText(charZone, "SideEffectStageText", "وضعیت ظاهری: عادی (بدون عارضه)", 28, false, MutedSlate, TextAlignmentOptions.Center,
-                0.05f, 0.00f, 0.95f, 0.10f);
+            TMP_Text stageTxt = CreatePersianText(charZone, "SideEffectStageText", "وضعیت ظاهری: بدون عوارض ظاهری", 27, false, MutedSlate, TextAlignmentOptions.Center,
+                0.03f, 0.00f, 0.97f, 0.105f);
 
-            // Bottom 20%: Continue Treatment & Menu buttons
+            // Bottom: Continue Treatment & Menu buttons
             var continueBtn = CreateButton(safeRoot, "ContinueTreatmentButton", "ادامه‌ی درمان", PrimaryTeal, Color.white, 46, rounded,
                 0.08f, 0.085f, 0.92f, 0.17f);
             TMP_Text continueLbl = continueBtn.GetComponentInChildren<TMP_Text>();
 
-            var menuBtn = CreateButton(safeRoot, "MenuButton", "بازگشت به انتخاب سرطان", SoftBorder, SoftSlate, 30, rounded,
+            var menuBtn = CreateButton(safeRoot, "MenuButton", "بازگشت به صفحه‌ی اصلی", SoftBorder, SoftSlate, 30, rounded,
                 0.24f, 0.02f, 0.76f, 0.072f);
 
             // Treatment Brief Modal
@@ -319,25 +353,22 @@ namespace CancerGame.Editor
             Image modalAccent = CreatePanel(modalCard, "ModalAccent", PrimaryTeal, rounded).GetComponent<Image>();
             SetAnchors(modalAccent.rectTransform, 0.05f, 0.92f, 0.95f, 0.96f);
 
-            TMP_Text modalTitle = CreatePersianText(modalCard, "ModalTitle", "دوره‌ی درمان", 48, true, SoftSlate, TextAlignmentOptions.Center,
+            TMP_Text modalTitle = CreatePersianText(modalCard, "ModalTitle", "دوره‌ی درمان", 46, true, SoftSlate, TextAlignmentOptions.Center,
                 0.06f, 0.78f, 0.94f, 0.90f);
-            TMP_Text modalBody = CreatePersianText(modalCard, "ModalBody", "", 34, false, SoftSlate, TextAlignmentOptions.Right,
+            TMP_Text modalBody = CreatePersianText(modalCard, "ModalBody", "", 33, false, SoftSlate, TextAlignmentOptions.Right,
                 0.07f, 0.44f, 0.93f, 0.76f);
-            modalBody.enableWordWrapping = true;
 
             var hintBox = CreatePanel(modalCard, "ControlHintBox", new Color(0.95f, 0.96f, 0.97f, 1f), rounded);
             SetAnchors(hintBox, 0.07f, 0.27f, 0.93f, 0.42f);
-            TMP_Text modalHint = CreatePersianText(hintBox, "ModalControlHint", "", 28, false, MutedSlate, TextAlignmentOptions.Center,
+            TMP_Text modalHint = CreatePersianText(hintBox, "ModalControlHint", "", 27, false, MutedSlate, TextAlignmentOptions.Center,
                 0.04f, 0.06f, 0.96f, 0.94f);
-            modalHint.enableWordWrapping = true;
 
             Button enterBtn = CreateButton(modalCard, "EnterMinigameButton", "ورود به مینی‌گیم", PrimaryTeal, Color.white, 42, rounded,
                 0.10f, 0.12f, 0.90f, 0.23f);
 
-            // Fallback M2 simulator panel (only shown if next minigame scene isn't built yet)
             var simPanel = CreatePanel(modalCard, "SandboxSimPanel", Color.clear, null);
             SetAnchors(simPanel, 0.06f, 0.11f, 0.94f, 0.25f);
-            CreatePersianText(simPanel, "SimCaption", "شبیه‌ساز تست موقت (تا پیش از ساخت این مینی‌گیم):", 22, false, MutedSlate, TextAlignmentOptions.Center,
+            CreatePersianText(simPanel, "SimCaption", "شبیه‌ساز تست موقت:", 22, false, MutedSlate, TextAlignmentOptions.Center,
                 0.02f, 0.66f, 0.98f, 1.0f);
             Button simWeak = CreateButton(simPanel, "SimWeakBtn", "ضعیف", new Color(0.82f, 0.36f, 0.34f, 1f), Color.white, 28, rounded,
                 0.02f, 0.05f, 0.32f, 0.62f);
@@ -351,24 +382,24 @@ namespace CancerGame.Editor
                 0.30f, 0.025f, 0.70f, 0.095f);
             modalOverlay.gameObject.SetActive(false);
 
-            // Cycle End Monitoring Modal
+            // Cycle End Monitoring Modal (respectful closure; NO pushing to test other cancers!)
             var endOverlay = CreatePanel(safeRoot, "CycleEndModal", new Color(0.10f, 0.14f, 0.18f, 0.66f), null);
             StretchFull(endOverlay);
             var endCard = CreatePanel(endOverlay, "EndCard", CardBg, rounded);
-            SetAnchors(endCard, 0.06f, 0.24f, 0.94f, 0.78f);
+            SetAnchors(endCard, 0.06f, 0.20f, 0.94f, 0.80f);
 
             var greenBar = CreatePanel(endCard, "GreenBar", new Color(0.22f, 0.72f, 0.44f, 1f), rounded);
-            SetAnchors(greenBar, 0.05f, 0.91f, 0.95f, 0.95f);
-            CreatePersianText(endCard, "EndTitle", "رسیدن به تعادل و پایش", 50, true, new Color(0.16f, 0.56f, 0.34f, 1f), TextAlignmentOptions.Center,
-                0.06f, 0.77f, 0.94f, 0.89f);
-            TMP_Text endDlg = CreatePersianText(endCard, "EndDialogue", "", 34, false, SoftSlate, TextAlignmentOptions.Center,
-                0.07f, 0.45f, 0.93f, 0.75f);
-            endDlg.enableWordWrapping = true;
+            SetAnchors(greenBar, 0.05f, 0.92f, 0.95f, 0.96f);
+            CreatePersianText(endCard, "EndTitle", "رسیدن به تعادل و آرامش", 48, true, new Color(0.16f, 0.56f, 0.34f, 1f), TextAlignmentOptions.Center,
+                0.06f, 0.78f, 0.94f, 0.90f);
+            TMP_Text endDlg = CreatePersianText(endCard, "EndDialogue", "", 33, false, SoftSlate, TextAlignmentOptions.Center,
+                0.07f, 0.48f, 0.93f, 0.76f);
             TMP_Text endNote = CreatePersianText(endCard, "EndNote", "", 28, false, MutedSlate, TextAlignmentOptions.Center,
-                0.07f, 0.22f, 0.93f, 0.43f);
-            endNote.enableWordWrapping = true;
-            Button endMenuBtn = CreateButton(endCard, "EndMenuButton", "انتخاب سرطان دیگر", PrimaryTeal, Color.white, 40, rounded,
-                0.14f, 0.06f, 0.86f, 0.18f);
+                0.07f, 0.26f, 0.93f, 0.46f);
+            Button endMenuBtn = CreateButton(endCard, "EndMenuButton", "بازگشت به صفحه‌ی اصلی", PrimaryTeal, Color.white, 38, rounded,
+                0.14f, 0.13f, 0.86f, 0.23f);
+            Button endQuitBtn = CreateButton(endCard, "EndQuitButton", "خروج از بازی", SoftBorder, SoftSlate, 32, rounded,
+                0.26f, 0.03f, 0.74f, 0.11f);
             endOverlay.gameObject.SetActive(false);
 
             // Wire OutsideHubController
@@ -382,7 +413,7 @@ namespace CancerGame.Editor
                 modalOverlay.gameObject, modalTitle, modalBody, modalHint, modalAccent,
                 enterBtn, closeBtn,
                 simPanel.gameObject, simWeak, simMed, simMax,
-                endOverlay.gameObject, endDlg, endNote, endMenuBtn);
+                endOverlay.gameObject, endDlg, endNote, endMenuBtn, endQuitBtn);
 
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), $"{ScenesDir}/{SceneNames.OutsideHub}.unity");
         }
@@ -402,11 +433,10 @@ namespace CancerGame.Editor
             string title = profile != null ? profile.displayTitle : name;
             string summary = profile != null ? profile.shortCardSummary : "";
 
-            CreatePersianText(cardRect, "CardTitle", title, 44, true, SoftSlate, TextAlignmentOptions.Right,
-                0.06f, 0.52f, 0.92f, 0.88f);
-            TMP_Text sub = CreatePersianText(cardRect, "CardSummary", summary, 28, false, MutedSlate, TextAlignmentOptions.Right,
-                0.06f, 0.12f, 0.92f, 0.50f);
-            sub.enableWordWrapping = true;
+            CreatePersianText(cardRect, "CardTitle", title, 42, true, SoftSlate, TextAlignmentOptions.Right,
+                0.06f, 0.54f, 0.92f, 0.88f);
+            CreatePersianText(cardRect, "CardSummary", summary, 27, false, MutedSlate, TextAlignmentOptions.Right,
+                0.06f, 0.10f, 0.92f, 0.52f);
 
             return btn;
         }
@@ -439,7 +469,7 @@ namespace CancerGame.Editor
             tmp.fontSize = fontSize;
             tmp.color = color;
             tmp.alignment = align;
-            tmp.enableWordWrapping = true;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode = TextOverflowModes.Overflow;
             RtlTextMeshPro.SetPersianText(tmp, persianText);
             return tmp;

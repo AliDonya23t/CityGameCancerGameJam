@@ -1,0 +1,754 @@
+fileFormatVersion: 2
+guid: 50f2333259dd93547a564b4663f6eb47
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5550460495569675094
+    second: Sprite_OrbitRing_0
+  - first:
+      213: -1203405875286283140
+    second: Sprite_OrbitRing_1
+  - first:
+      213: 8502773548196989011
+    second: Sprite_OrbitRing_2
+  - first:
+      213: -7117811865108874268
+    second: Sprite_OrbitRing_3
+  - first:
+      213: 744045587726642341
+    second: Sprite_OrbitRing_4
+  - first:
+      213: -1953017846354774831
+    second: Sprite_OrbitRing_5
+  - first:
+      213: 6529097821289058749
+    second: Sprite_OrbitRing_6
+  - first:
+      213: -8394818338118695411
+    second: Sprite_OrbitRing_7
+  - first:
+      213: 4454140117161792946
+    second: Sprite_OrbitRing_8
+  - first:
+      213: 5422883083732914500
+    second: Sprite_OrbitRing_9
+  - first:
+      213: -8189191084228600074
+    second: Sprite_OrbitRing_10
+  - first:
+      213: 5971738524927580325
+    second: Sprite_OrbitRing_11
+  - first:
+      213: -6229518520366513858
+    second: Sprite_OrbitRing_12
+  - first:
+      213: 3037480834465345369
+    second: Sprite_OrbitRing_13
+  - first:
+      213: -3844629862209680404
+    second: Sprite_OrbitRing_14
+  - first:
+      213: -3168104570403081319
+    second: Sprite_OrbitRing_15
+  - first:
+      213: -1294548339360761525
+    second: Sprite_OrbitRing_16
+  - first:
+      213: 2925356972439861717
+    second: Sprite_OrbitRing_17
+  - first:
+      213: -1395391807321254198
+    second: Sprite_OrbitRing_18
+  - first:
+      213: 7044926436421327281
+    second: Sprite_OrbitRing_19
+  - first:
+      213: 3454571100415886750
+    second: Sprite_OrbitRing_20
+  - first:
+      213: -790862554121731111
+    second: Sprite_OrbitRing_21
+  - first:
+      213: -1805975332489029173
+    second: Sprite_OrbitRing_22
+  - first:
+      213: 9180190751887610786
+    second: Sprite_OrbitRing_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_0
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 222
+        width: 24
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 653e442c962370d40800000000000000
+      internalID: 5550460495569675094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_1
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 233
+        width: 24
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7c61fa7bb4ac4fe0800000000000000
+      internalID: -1203405875286283140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_2
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 235
+        width: 24
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3588ed11e7beff570800000000000000
+      internalID: 8502773548196989011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_3
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 228
+        width: 24
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ebff1a02d3783d90800000000000000
+      internalID: -7117811865108874268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_4
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 204
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aca4291581635a00800000000000000
+      internalID: 744045587726642341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_5
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 213
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d47604cd9c75e4e0800000000000000
+      internalID: -1953017846354774831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_6
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 192
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db116b530e30c9a50800000000000000
+      internalID: 6529097821289058749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_7
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 181
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d06008af23d9f7b80800000000000000
+      internalID: -8394818338118695411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_8
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 166
+        width: 18
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b5de3766d840dd30800000000000000
+      internalID: 4454140117161792946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_9
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 153
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4411068de63f14b40800000000000000
+      internalID: 5422883083732914500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_10
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 138
+        width: 14
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fe12cad8162a5e80800000000000000
+      internalID: -8189191084228600074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_11
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 124
+        width: 13
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a8d2dd7c80efd250800000000000000
+      internalID: 5971738524927580325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_12
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 108
+        width: 12
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3146df39ed4c89a0800000000000000
+      internalID: -6229518520366513858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_13
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 94
+        width: 14
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95f2d56c9bc472a20800000000000000
+      internalID: 3037480834465345369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_14
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 79
+        width: 16
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceb0222928125aac0800000000000000
+      internalID: -3844629862209680404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_15
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 66
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99335d5bda1a804d0800000000000000
+      internalID: -3168104570403081319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_16
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 53
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4974d7e427d80ee0800000000000000
+      internalID: -1294548339360761525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_17
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 42
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d97d7fcaa4f89820800000000000000
+      internalID: 2925356972439861717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_18
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 24
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac6502a5b8292ace0800000000000000
+      internalID: -1395391807321254198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_19
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 32
+        width: 22
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b9d6afa44b94c160800000000000000
+      internalID: 7044926436421327281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_20
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 12
+        width: 24
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e958e9bdc1a11ff20800000000000000
+      internalID: 3454571100415886750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_21
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 8
+        width: 24
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d38a6b72ba4605f0800000000000000
+      internalID: -790862554121731111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_22
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 9
+        width: 24
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc99fd9e003efe6e0800000000000000
+      internalID: -1805975332489029173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_OrbitRing_23
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 17
+        width: 23
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a35690a9d6966f70800000000000000
+      internalID: 9180190751887610786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_OrbitRing_0: 5550460495569675094
+      Sprite_OrbitRing_1: -1203405875286283140
+      Sprite_OrbitRing_10: -8189191084228600074
+      Sprite_OrbitRing_11: 5971738524927580325
+      Sprite_OrbitRing_12: -6229518520366513858
+      Sprite_OrbitRing_13: 3037480834465345369
+      Sprite_OrbitRing_14: -3844629862209680404
+      Sprite_OrbitRing_15: -3168104570403081319
+      Sprite_OrbitRing_16: -1294548339360761525
+      Sprite_OrbitRing_17: 2925356972439861717
+      Sprite_OrbitRing_18: -1395391807321254198
+      Sprite_OrbitRing_19: 7044926436421327281
+      Sprite_OrbitRing_2: 8502773548196989011
+      Sprite_OrbitRing_20: 3454571100415886750
+      Sprite_OrbitRing_21: -790862554121731111
+      Sprite_OrbitRing_22: -1805975332489029173
+      Sprite_OrbitRing_23: 9180190751887610786
+      Sprite_OrbitRing_3: -7117811865108874268
+      Sprite_OrbitRing_4: 744045587726642341
+      Sprite_OrbitRing_5: -1953017846354774831
+      Sprite_OrbitRing_6: 6529097821289058749
+      Sprite_OrbitRing_7: -8394818338118695411
+      Sprite_OrbitRing_8: 4454140117161792946
+      Sprite_OrbitRing_9: 5422883083732914500
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

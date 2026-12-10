@@ -1,3 +1,4 @@
+using System.Collections;
 using CancerGame.Core;
 using CancerGame.Localization;
 using TMPro;
@@ -8,7 +9,13 @@ namespace CancerGame.UI
 {
     public class MenuController : MonoBehaviour
     {
+        private static bool _introShownThisSession;
+
         [Header("Panels")]
+        [SerializeField] private GameObject introSplashPanel;
+        [SerializeField] private Image introProgressBar;
+        [SerializeField] private float introDurationSeconds = 5.0f;
+
         [SerializeField] private GameObject titlePanel;
         [SerializeField] private GameObject cancerSelectPanel;
         [SerializeField] private GameObject cancerBriefPanel;
@@ -31,10 +38,13 @@ namespace CancerGame.UI
         private CancerType _selectedCancer = CancerType.Lung;
 
         public void WireReferences(
+            GameObject introP, Image introBar,
             GameObject titleP, GameObject selectP, GameObject briefP,
             Button startBtn, Button lungBtn, Button colonBtn, Button leukemiaBtn,
             TMP_Text bTitle, TMP_Text bBody, Image bAccent, Button bBack, Button bConfirm)
         {
+            introSplashPanel = introP;
+            introProgressBar = introBar;
             titlePanel = titleP;
             cancerSelectPanel = selectP;
             cancerBriefPanel = briefP;
@@ -58,11 +68,41 @@ namespace CancerGame.UI
             if (briefBackButton != null) briefBackButton.onClick.AddListener(ShowCancerSelect);
             if (briefConfirmButton != null) briefConfirmButton.onClick.AddListener(ConfirmSelectedCancer);
 
+            if (!_introShownThisSession && introSplashPanel != null)
+            {
+                _introShownThisSession = true;
+                StartCoroutine(ShowIntroSplashRoutine());
+            }
+            else
+            {
+                ShowTitle();
+            }
+        }
+
+        private IEnumerator ShowIntroSplashRoutine()
+        {
+            if (introSplashPanel != null) introSplashPanel.SetActive(true);
+            if (titlePanel != null) titlePanel.SetActive(false);
+            if (cancerSelectPanel != null) cancerSelectPanel.SetActive(false);
+            if (cancerBriefPanel != null) cancerBriefPanel.SetActive(false);
+
+            float elapsed = 0f;
+            while (elapsed < introDurationSeconds)
+            {
+                elapsed += Time.deltaTime;
+                if (introProgressBar != null)
+                {
+                    introProgressBar.fillAmount = Mathf.Clamp01(elapsed / introDurationSeconds);
+                }
+                yield return null;
+            }
+
             ShowTitle();
         }
 
         public void ShowTitle()
         {
+            if (introSplashPanel != null) introSplashPanel.SetActive(false);
             if (titlePanel != null) titlePanel.SetActive(true);
             if (cancerSelectPanel != null) cancerSelectPanel.SetActive(false);
             if (cancerBriefPanel != null) cancerBriefPanel.SetActive(false);
@@ -70,6 +110,7 @@ namespace CancerGame.UI
 
         public void ShowCancerSelect()
         {
+            if (introSplashPanel != null) introSplashPanel.SetActive(false);
             if (titlePanel != null) titlePanel.SetActive(false);
             if (cancerSelectPanel != null) cancerSelectPanel.SetActive(true);
             if (cancerBriefPanel != null) cancerBriefPanel.SetActive(false);
@@ -87,6 +128,7 @@ namespace CancerGame.UI
                 if (briefAccentBar != null) briefAccentBar.color = profile.accentColor;
             }
 
+            if (introSplashPanel != null) introSplashPanel.SetActive(false);
             if (titlePanel != null) titlePanel.SetActive(false);
             if (cancerSelectPanel != null) cancerSelectPanel.SetActive(false);
             if (cancerBriefPanel != null) cancerBriefPanel.SetActive(true);

@@ -36,7 +36,7 @@ namespace CancerGame.UI
         [SerializeField] private Button modalEnterMinigameButton;
         [SerializeField] private Button modalCloseButton;
 
-        [Header("M2 Fallback Simulator (Shown Only When Minigame Scene Not Yet Built)")]
+        [Header("Fallback Simulator (Only If Scene Not In Build Settings)")]
         [SerializeField] private GameObject sandboxSimPanel;
         [SerializeField] private Button simWeakButton;
         [SerializeField] private Button simMediumButton;
@@ -47,13 +47,14 @@ namespace CancerGame.UI
         [SerializeField] private TMP_Text endDialogueText;
         [SerializeField] private TMP_Text endNoteText;
         [SerializeField] private Button endReturnMenuButton;
+        [SerializeField] private Button endQuitButton;
 
         private static readonly string[] StageLabels =
         {
-            "وضعیت ظاهری: عادی (بدون عارضه)",
+            "وضعیت ظاهری: بدون عوارض ظاهری",
             "وضعیت ظاهری: رنگ‌پریدگی",
             "وضعیت ظاهری: ریزش مو",
-            "وضعیت ظاهری: ریزش کامل مو"
+            "وضعیت ظاهری: کچلی کامل"
         };
 
         public void WireReferences(
@@ -64,7 +65,7 @@ namespace CancerGame.UI
             GameObject tModal, TMP_Text mTitle, TMP_Text mBody, TMP_Text mHint, Image mAccent,
             Button mEnter, Button mClose,
             GameObject simPanel, Button sWeak, Button sMed, Button sMax,
-            GameObject endModal, TMP_Text eDlg, TMP_Text eNote, Button eBack)
+            GameObject endModal, TMP_Text eDlg, TMP_Text eNote, Button eBack, Button eQuit)
         {
             cancerTitleText = cTitle;
             turnBadgeText = tBadge;
@@ -92,6 +93,7 @@ namespace CancerGame.UI
             endDialogueText = eDlg;
             endNoteText = eNote;
             endReturnMenuButton = eBack;
+            endQuitButton = eQuit;
         }
 
         private void Start()
@@ -104,6 +106,7 @@ namespace CancerGame.UI
             if (simMediumButton != null) simMediumButton.onClick.AddListener(() => OnSimulateResult(ImpactTier.Medium, 200));
             if (simMaxButton != null) simMaxButton.onClick.AddListener(() => OnSimulateResult(ImpactTier.Max, 360));
             if (endReturnMenuButton != null) endReturnMenuButton.onClick.AddListener(OnReturnMenu);
+            if (endQuitButton != null) endQuitButton.onClick.AddListener(OnQuitApp);
 
             HideModals();
             RefreshView();
@@ -137,10 +140,15 @@ namespace CancerGame.UI
             }
 
             if (sideEffectStageText != null)
-                RtlTextMeshPro.SetPersianText(sideEffectStageText, StageLabels[Mathf.Clamp(spriteIdx, 0, StageLabels.Length - 1)]);
+            {
+                string stageLabel = StageLabels[Mathf.Clamp(spriteIdx, 0, StageLabels.Length - 1)];
+                RtlTextMeshPro.SetPersianText(sideEffectStageText, $"{stageLabel} (عوارض: {st.sideEffectValue:0.0} از ۱۰)");
+            }
 
             bool completed = st.IsCourseCompleted();
-            string currentDialogue = completed ? profile.endCycleDialogue : profile.GetDialogueForLevel(spriteIdx);
+            string currentDialogue = completed
+                ? profile.endCycleDialogue
+                : (!string.IsNullOrEmpty(st.currentDialogue) ? st.currentDialogue : profile.endCycleDialogue);
             if (dialogueText != null)
                 RtlTextMeshPro.SetPersianText(dialogueText, currentDialogue);
 
@@ -181,7 +189,7 @@ namespace CancerGame.UI
             {
                 if (modalTitleText != null) RtlTextMeshPro.SetPersianText(modalTitleText, brief.treatmentTitle);
                 if (modalBodyText != null) RtlTextMeshPro.SetPersianText(modalBodyText, brief.briefDescription);
-                if (modalControlHintText != null) RtlTextMeshPro.SetPersianText(modalControlHintText, $"کنترل: {brief.controlHint}");
+                if (modalControlHintText != null) RtlTextMeshPro.SetPersianText(modalControlHintText, $"راهنما: {brief.controlHint}");
                 if (modalAccentBar != null) modalAccentBar.color = brief.accentColor;
             }
 
@@ -230,6 +238,11 @@ namespace CancerGame.UI
             {
                 GameManager.Instance.ReturnToMainMenu();
             }
+        }
+
+        private void OnQuitApp()
+        {
+            Application.Quit();
         }
     }
 }
