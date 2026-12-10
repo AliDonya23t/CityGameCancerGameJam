@@ -1,0 +1,12 @@
+# ninja log v5
+119	702	8185930663755788	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	aaa5e49095db852c
+706	1314	8185930670053073	C:/F/Work/Mavara/GameJam/CityGame/CancerGameJam/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/Debug/6g7535z4/obj/arm64-v8a/libswappywrapper.so	c26a428ed4b30490
+39	2806	8185930685300716	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	662b9d25a89d935c
+54	2817	8185930685461335	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	233bbee3fa33ddf9
+15	2820	8185930685502092	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	214ab61735f7c75c
+98	2830	8185930685722531	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	be2bdf7047d92542
+28	2913	8185930686537390	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	d4e86468edfcdfb
+68	3112	8185930688513512	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	fae2a9dbae336410
+1	3227	8185930689667010	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	7cb80be93aa5d3c1
+83	3294	8185930690369254	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	efe3aec5b6a28f3c
+3295	3519	8185930692603465	C:/F/Work/Mavara/GameJam/CityGame/CancerGameJam/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/Debug/6g7535z4/obj/arm64-v8a/libgame.so	64024a876f758767
