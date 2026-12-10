@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/02_MG1_PillRiver.unity
     guid: 2619114d7ebdb29468d4c8075c73c1db
+  - enabled: 1
+    path: Assets/_Project/Scenes/03_MG2_DrugRunner.unity
+    guid: 5df0a598df84031418cccb16f5325e63
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
