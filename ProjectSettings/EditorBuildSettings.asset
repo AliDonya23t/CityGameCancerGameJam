@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/03_MG2_DrugRunner.unity
     guid: 5df0a598df84031418cccb16f5325e63
+  - enabled: 1
+    path: Assets/_Project/Scenes/04_MG3_CellSort.unity
+    guid: 849db5d995966c743a259fc95ecaa7fd
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
