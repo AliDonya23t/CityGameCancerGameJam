@@ -61,7 +61,7 @@ namespace CancerGame.Minigames.MG4
         private static readonly TutorialSlide[] FallbackSlides =
         {
             new TutorialSlide { title = "پازل ۵ آینه و نور", body = "پرتو را با کمک ۵ آینه از میان سلول‌های سبزِ سالم به سلول سرطانی پایین برسان." },
-            new TutorialSlide { title = "دستگیره‌ی آبی (↕) و زرد (↻)", body = "دستگیره‌ی آبی وسط آینه فقط آن را در ردیف خودش بالا و پایین می‌برد؛ دستگیره‌ی زرد روی دایره‌ی نقطه‌چین حول آینه می‌چرخد و جهت نور را تنظیم می‌کند." },
+            new TutorialSlide { title = "دستگیره‌ی آبی و دستگیره‌ی زرد", body = "دستگیره‌ی آبی وسط آینه فقط آن را در ردیف خودش بالا و پایین می‌برد؛ دستگیره‌ی زرد روی دایره‌ی نقطه‌چین حول آینه می‌چرخد و جهت نور را تنظیم می‌کند." },
             new TutorialSlide { title = "قانون زمان و امتیاز", body = "هرچه سریع‌تر پرتو را به هدف برسانی امتیازت بالاتر است: زیر ۳۰ ثانیه حداکثری، ۳۰ تا ۷۰ ثانیه متوسط." }
         };
 
@@ -171,7 +171,7 @@ namespace CancerGame.Minigames.MG4
             }
 
             float[] startY = { 0.8f, -0.7f, 1.9f, -2.5f, -0.9f };
-            float[] startAngles = { -30f, 30f, 20f, -40f, 30f };
+            float[] startAngles = { -30f, 30f, 50f, -40f, 30f };
 
             for (int i = 0; i < 5; i++)
             {
@@ -293,6 +293,7 @@ namespace CancerGame.Minigames.MG4
 
         private bool TraceAndRenderBeam()
         {
+            Physics2D.SyncTransforms();
             var points = new List<Vector3>(MaxBounces + 2);
             Vector2 origin = (Vector2)_emitterTransform.position + Vector2.down * 0.30f;
             Vector2 dir = Vector2.down;
@@ -347,7 +348,10 @@ namespace CancerGame.Minigames.MG4
                 var mirrorTag = nearest.collider.GetComponent<MirrorColliderTag>();
                 if (mirrorTag != null && mirrorTag.owner != null)
                 {
-                    Vector2 normal = nearest.normal;
+                    // Use exact analytic mirror surface normal (avoids thin box-edge corner artifacts)
+                    float rad = mirrorTag.owner.AngleDegrees * Mathf.Deg2Rad;
+                    Vector2 normal = new Vector2(-Mathf.Sin(rad), Mathf.Cos(rad));
+                    if (Vector2.Dot(dir, normal) > 0f) normal = -normal;
                     dir = Vector2.Reflect(dir, normal).normalized;
                     origin = nearest.point + dir * 0.03f;
                     ignoreCollider = nearest.collider;
@@ -372,7 +376,7 @@ namespace CancerGame.Minigames.MG4
             {
                 RtlTextMeshPro.SetPersianText(statusText, hitHealthy
                     ? "پرتو به بافت سالم برخورد کرد؛ مسیر را عوض کن"
-                    : "آبی (↕): بالا/پایین در ردیف | زرد (↻): چرخش جهت آینه");
+                    : "دستگیره‌ی آبی: بالا و پایین در ردیف | دستگیره‌ی زرد: چرخش جهت آینه");
             }
 
             return hitCancer;
