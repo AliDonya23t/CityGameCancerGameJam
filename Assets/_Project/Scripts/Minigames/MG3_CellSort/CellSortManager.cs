@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CancerGame.Core;
 using CancerGame.Localization;
+using CancerGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,7 +32,8 @@ namespace CancerGame.Minigames.MG3
         [SerializeField] private TMP_Text timerText;
         [SerializeField] private TMP_Text liveScoreText;
 
-        [Header("Result Modal")]
+        [Header("Tutorial & Result Modal")]
+        [SerializeField] private MinigameTutorialOverlay tutorialOverlay;
         [SerializeField] private GameObject resultOverlay;
         [SerializeField] private TMP_Text resultTitleText;
         [SerializeField] private TMP_Text resultDetailText;
@@ -46,12 +48,21 @@ namespace CancerGame.Minigames.MG3
 
         private int _remaining = TotalCells;
         private float _elapsed;
+        public bool IsWaitingForTutorial { get; private set; } = true;
         public bool IsFinished { get; private set; }
+
+        private static readonly TutorialSlide[] FallbackSlides =
+        {
+            new TutorialSlide { title = "آشنایی با دارودرمانی ۲", body = "در این مرحله ۳۰ سلول مختلف در سینی وجود دارد که باید آن‌ها را در ۳ شیشه‌ی پایین تفکیک کنی." },
+            new TutorialSlide { title = "شناخت ۳ نوع سلول", body = "گلبول سفید، گلبول قرمز سالم (صاف) و سلول سرطانی حباب‌دار؛ هر سلول را با انگشت یا ماوس به شیشه‌ی هم‌شکل خودش بکش." },
+            new TutorialSlide { title = "امتیاز بر اساس سرعت", body = "شیشه‌ی اشتباه باخت ندارد و سلول برمی‌گردد؛ زیر ۳۵ ثانیه تأثیر حداکثری و ۳۵ تا ۷۵ ثانیه متوسط است." }
+        };
 
         public void WireReferences(
             Sprite whiteSp, Sprite redSp, Sprite cancerSp,
             Canvas canvas, RectTransform spawnArea, RectTransform[] jars, TMP_Text[] jarCounts,
             TMP_Text remTxt, TMP_Text timeTxt, TMP_Text scoreTxt,
+            MinigameTutorialOverlay tutOverlay,
             GameObject resOverlay, TMP_Text resTitle, TMP_Text resDetail, Button resBtn)
         {
             whiteCellSprite = whiteSp;
@@ -64,6 +75,7 @@ namespace CancerGame.Minigames.MG3
             remainingText = remTxt;
             timerText = timeTxt;
             liveScoreText = scoreTxt;
+            tutorialOverlay = tutOverlay;
             resultOverlay = resOverlay;
             resultTitleText = resTitle;
             resultDetailText = resDetail;
@@ -84,6 +96,16 @@ namespace CancerGame.Minigames.MG3
             SpawnThirtyCells();
             UpdateHud();
             UpdateJarLabels();
+
+            if (tutorialOverlay != null)
+            {
+                IsWaitingForTutorial = true;
+                tutorialOverlay.Show(MinigameId.MG3_CellSort, FallbackSlides, () => IsWaitingForTutorial = false);
+            }
+            else
+            {
+                IsWaitingForTutorial = false;
+            }
         }
 
         private void SpawnThirtyCells()
@@ -169,7 +191,7 @@ namespace CancerGame.Minigames.MG3
                 }
             }
 
-            if (IsFinished) return;
+            if (IsFinished || IsWaitingForTutorial) return;
 
             _elapsed += Time.deltaTime;
             UpdateHud();
@@ -177,7 +199,7 @@ namespace CancerGame.Minigames.MG3
 
         public bool TryDropCell(DraggableSortCell cell, Vector2 screenPos, Camera eventCamera)
         {
-            if (IsFinished || cell == null) return false;
+            if (IsFinished || IsWaitingForTutorial || cell == null) return false;
 
             for (int i = 0; i < 3; i++)
             {

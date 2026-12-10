@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CancerGame.Core;
 using CancerGame.Input;
 using CancerGame.Localization;
+using CancerGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -28,6 +29,7 @@ namespace CancerGame.Minigames.MG1
         [SerializeField] private TMP_Text scoreText;
         [SerializeField] private TMP_Text heartsText;
         [SerializeField] private Image fuelFillBar;
+        [SerializeField] private MinigameTutorialOverlay tutorialOverlay;
         [SerializeField] private GameObject resultOverlay;
         [SerializeField] private TMP_Text resultTitleText;
         [SerializeField] private TMP_Text resultDetailText;
@@ -60,13 +62,22 @@ namespace CancerGame.Minigames.MG1
         private float _spawnTimer;
         private float _fuelSpawnTimer = 4.2f;
         private float _invulnTimer;
+        private bool _waitingForTutorial = true;
         private bool _isFinished;
         private bool _isColonMode;
         private float _targetPlayerX;
 
+        private static readonly TutorialSlide[] FallbackSlides =
+        {
+            new TutorialSlide { title = "آشنایی با مینی‌گیم قرص", body = "مثل یک قرص وارد رگ یا بافت می‌شوی تا سلول‌های سرطانی باقی‌مانده را پاک‌سازی کنی." },
+            new TutorialSlide { title = "کنترل و سوخت", body = "با کشیدن انگشت یا ماوس به چپ و راست حرکت کن؛ شلیک خودکار است. کپسول‌های زرد سوخت را جمع کن." },
+            new TutorialSlide { title = "جان و امتیاز", body = "۲ جان داری؛ از دیواره و سلول سبز پرهیز کن. هر سلول سرطانی ۱۰ امتیاز دارد (۱۵۰ متوسط، ۳۰۰+ حداکثری)." }
+        };
+
         public void WireReferences(
             Sprite pill, Sprite cancer, Sprite healthy, Sprite fuel, Sprite circle, Sprite wall,
             TMP_Text scoreTxt, TMP_Text heartsTxt, Image fuelFill,
+            MinigameTutorialOverlay tutOverlay,
             GameObject resOverlay, TMP_Text resTitle, TMP_Text resDetail, Button resBtn)
         {
             pillSprite = pill;
@@ -78,6 +89,7 @@ namespace CancerGame.Minigames.MG1
             scoreText = scoreTxt;
             heartsText = heartsTxt;
             fuelFillBar = fuelFill;
+            tutorialOverlay = tutOverlay;
             resultOverlay = resOverlay;
             resultTitleText = resTitle;
             resultDetailText = resDetail;
@@ -102,6 +114,16 @@ namespace CancerGame.Minigames.MG1
             BuildWalls();
             SpawnPlayer();
             UpdateHud();
+
+            if (tutorialOverlay != null)
+            {
+                _waitingForTutorial = true;
+                tutorialOverlay.Show(MinigameId.MG1_Pill, FallbackSlides, () => _waitingForTutorial = false);
+            }
+            else
+            {
+                _waitingForTutorial = false;
+            }
         }
 
         private void BuildWalls()
@@ -185,7 +207,7 @@ namespace CancerGame.Minigames.MG1
 
         private void Update()
         {
-            if (_isFinished) return;
+            if (_isFinished || _waitingForTutorial) return;
 
             float dt = Time.deltaTime;
             _elapsed += dt;

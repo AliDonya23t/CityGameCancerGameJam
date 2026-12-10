@@ -43,12 +43,14 @@ namespace CancerGame.Editor
             // 2. Ensure exact Build Settings order 00..06
             SceneBuilderM2.UpdateBuildSettings(allScenes);
 
-            // 3. Final Android Release PlayerSettings
-            PlayerSettings.bundleVersion = "1.0.0";
-            PlayerSettings.Android.bundleVersionCode = 1;
+            // 3. Final v1.1 Release PlayerSettings (Android Portrait + Windows Portrait Windowed 9:16)
+            PlayerSettings.bundleVersion = "1.1.0";
+            PlayerSettings.Android.bundleVersionCode = 2;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
-            PlayerSettings.defaultScreenWidth = 1080;
-            PlayerSettings.defaultScreenHeight = 1920;
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultScreenWidth = 540;
+            PlayerSettings.defaultScreenHeight = 960;
+            PlayerSettings.resizableWindow = true;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
             // 4. Audit all 7 scenes for missing scripts / missing references

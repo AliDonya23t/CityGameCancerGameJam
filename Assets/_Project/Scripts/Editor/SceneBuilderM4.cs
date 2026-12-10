@@ -1,5 +1,6 @@
 using CancerGame.Core;
 using CancerGame.Minigames.MG2;
+using CancerGame.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -54,6 +55,8 @@ namespace CancerGame.Editor
                 0.12f, 0.08f, 0.88f, 0.26f);
             resOverlay.gameObject.SetActive(false);
 
+            MinigameTutorialOverlay tutOverlay = SceneBuilderM2.CreateTutorialOverlay(safeRoot, rounded);
+
             var mgrObj = new GameObject("DrugRunnerManager");
             var mgr = mgrObj.AddComponent<DrugRunnerManager>();
             mgr.WireReferences(
@@ -61,6 +64,7 @@ namespace CancerGame.Editor
                 SceneBuilderM2.LoadSprite("Sprite_CellHealthyTissue.png"),
                 rounded,
                 obsTxt, spdTxt, progTxt,
+                tutOverlay,
                 resOverlay.gameObject, resTitle, resDetail, resBtn);
 
             string scenePath = $"{ScenesDir}/{SceneNames.MG2_DrugRunner}.unity";

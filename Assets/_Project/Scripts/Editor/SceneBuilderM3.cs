@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CancerGame.Core;
 using CancerGame.Minigames.MG1;
+using CancerGame.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -62,6 +63,9 @@ namespace CancerGame.Editor
                 0.12f, 0.08f, 0.88f, 0.26f);
             resOverlay.gameObject.SetActive(false);
 
+            // Auto-opening slide tutorial overlay
+            MinigameTutorialOverlay tutOverlay = SceneBuilderM2.CreateTutorialOverlay(safeRoot, rounded);
+
             // Manager GameObject
             var mgrObj = new GameObject("PillRiverManager");
             var mgr = mgrObj.AddComponent<PillRiverManager>();
@@ -73,6 +77,7 @@ namespace CancerGame.Editor
                 SceneBuilderM2.LoadSprite("Shape_Circle.png"),
                 SceneBuilderM2.LoadSprite("UI_RoundedRect.png"),
                 scoreTxt, heartsTxt, fuelFill,
+                tutOverlay,
                 resOverlay.gameObject, resTitle, resDetail, resBtn);
 
             string scenePath = $"{ScenesDir}/{SceneNames.MG1_PillRiver}.unity";

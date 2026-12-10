@@ -1,5 +1,6 @@
 using CancerGame.Core;
 using CancerGame.Minigames.MG4;
+using CancerGame.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -33,7 +34,7 @@ namespace CancerGame.Editor
                 0.38f, 0.46f, 0.96f, 0.94f);
             TMP_Text timeTxt = SceneBuilderM2.CreatePersianText(hudBar, "TimerText", "زمان: ۰۰:۰۰", 34, true, Color.white, TextAlignmentOptions.Left,
                 0.04f, 0.46f, 0.36f, 0.94f);
-            TMP_Text statTxt = SceneBuilderM2.CreatePersianText(hudBar, "StatusText", "آینه‌ها را بالا/پایین ببر و با دستگیره زرد بچرخان", 24, false, new Color(0.80f, 0.88f, 0.94f, 1f), TextAlignmentOptions.Center,
+            TMP_Text statTxt = SceneBuilderM2.CreatePersianText(hudBar, "StatusText", "دستگیره آبی: حرکت در ردیف | دستگیره زرد: چرخش آینه", 24, false, new Color(0.80f, 0.88f, 0.94f, 1f), TextAlignmentOptions.Center,
                 0.04f, 0.04f, 0.96f, 0.44f);
 
             // Result overlay
@@ -50,6 +51,15 @@ namespace CancerGame.Editor
                 0.12f, 0.08f, 0.88f, 0.26f);
             resOverlay.gameObject.SetActive(false);
 
+            Sprite blueHandle = SceneBuilderM2.LoadSprite("Sprite_HandleMoveBlue.png");
+            Sprite yellowHandle = SceneBuilderM2.LoadSprite("Sprite_HandleRotateYellow.png");
+            Sprite orbitRing = SceneBuilderM2.LoadSprite("Sprite_OrbitRing.png");
+
+            MinigameTutorialOverlay tutOverlay = SceneBuilderM2.CreateTutorialOverlay(
+                safeRoot, rounded,
+                blueHandle, "دستگیره‌ی آبی:\nفقط بالا و پایین در ردیف",
+                yellowHandle, "دستگیره‌ی زرد:\nچرخش حول آینه و تغییر جهت");
+
             var mgrObj = new GameObject("MirrorPuzzleManager");
             var mgr = mgrObj.AddComponent<MirrorPuzzleManager>();
             mgr.WireReferences(
@@ -59,7 +69,9 @@ namespace CancerGame.Editor
                 SceneBuilderM2.LoadSprite("Sprite_CellHealthyTissue.png"),
                 SceneBuilderM2.LoadSprite("Sprite_CellCancerBubbly.png"),
                 SceneBuilderM2.LoadSprite("Sprite_ArrowUp.png"),
+                blueHandle, yellowHandle, orbitRing,
                 timeTxt, statTxt,
+                tutOverlay,
                 resOverlay.gameObject, resTitle, resDetail, resBtn);
 
             string scenePath = $"{ScenesDir}/{SceneNames.MG4_MirrorLight}.unity";

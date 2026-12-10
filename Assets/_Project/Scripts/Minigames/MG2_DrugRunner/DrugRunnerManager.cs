@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CancerGame.Core;
 using CancerGame.Input;
 using CancerGame.Localization;
+using CancerGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,6 +27,7 @@ namespace CancerGame.Minigames.MG2
         [SerializeField] private TMP_Text obstaclesText;
         [SerializeField] private TMP_Text speedText;
         [SerializeField] private TMP_Text tierProgressText;
+        [SerializeField] private MinigameTutorialOverlay tutorialOverlay;
         [SerializeField] private GameObject resultOverlay;
         [SerializeField] private TMP_Text resultTitleText;
         [SerializeField] private TMP_Text resultDetailText;
@@ -48,7 +50,15 @@ namespace CancerGame.Minigames.MG2
         private int _obstaclesPassed;
         private float _currentSpeed;
         private float _distanceSinceLastRow;
+        private bool _waitingForTutorial = true;
         private bool _isFinished;
+
+        private static readonly TutorialSlide[] FallbackSlides =
+        {
+            new TutorialSlide { title = "آشنایی با دارودرمانی ۱", body = "در ۳ مسیر موازی به جلو حرکت کن و از میان موانع عبور کن؛ سرعت به مرور بیشتر می‌شود." },
+            new TutorialSlide { title = "نحوه‌ی تغییر مسیر", body = "روی موبایل با کشیدن یا لمس چپ و راست، و روی ویندوز با کلیک یا کلیدهای جهت‌نما لاین عوض کن." },
+            new TutorialSlide { title = "حد نصاب امتیاز", body = "رد کردن ۳۰ مانع حد نصاب متوسط و ۶۰ مانع به بالا تأثیر حداکثری درمان است." }
+        };
 
         // Touch swipe/tap tracking
         private bool _pointerDown;
@@ -59,6 +69,7 @@ namespace CancerGame.Minigames.MG2
         public void WireReferences(
             Sprite playerSp, Sprite obstacleSp, Sprite rectSp,
             TMP_Text obsTxt, TMP_Text spdTxt, TMP_Text progTxt,
+            MinigameTutorialOverlay tutOverlay,
             GameObject resOverlay, TMP_Text resTitle, TMP_Text resDetail, Button resBtn)
         {
             playerSprite = playerSp;
@@ -67,6 +78,7 @@ namespace CancerGame.Minigames.MG2
             obstaclesText = obsTxt;
             speedText = spdTxt;
             tierProgressText = progTxt;
+            tutorialOverlay = tutOverlay;
             resultOverlay = resOverlay;
             resultTitleText = resTitle;
             resultDetailText = resDetail;
@@ -83,6 +95,16 @@ namespace CancerGame.Minigames.MG2
             BuildPlayer();
             UpdateHud();
             SpawnObstacleRow(5.8f);
+
+            if (tutorialOverlay != null)
+            {
+                _waitingForTutorial = true;
+                tutorialOverlay.Show(MinigameId.MG2_DrugRunner, FallbackSlides, () => _waitingForTutorial = false);
+            }
+            else
+            {
+                _waitingForTutorial = false;
+            }
         }
 
         private void BuildLaneVisuals()
@@ -134,7 +156,7 @@ namespace CancerGame.Minigames.MG2
 
         private void Update()
         {
-            if (_isFinished) return;
+            if (_isFinished || _waitingForTutorial) return;
 
             float dt = Time.deltaTime;
             HandleInput();

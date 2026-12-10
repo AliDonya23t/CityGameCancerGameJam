@@ -1,5 +1,6 @@
 using CancerGame.Core;
 using CancerGame.Minigames.MG3;
+using CancerGame.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -90,6 +91,8 @@ namespace CancerGame.Editor
                 0.12f, 0.08f, 0.88f, 0.26f);
             resOverlay.gameObject.SetActive(false);
 
+            MinigameTutorialOverlay tutOverlay = SceneBuilderM2.CreateTutorialOverlay(safeRoot, rounded);
+
             var mgrObj = new GameObject("CellSortManager");
             var mgr = mgrObj.AddComponent<CellSortManager>();
             mgr.WireReferences(
@@ -98,6 +101,7 @@ namespace CancerGame.Editor
                 SceneBuilderM2.LoadSprite("Sprite_CellCancerBubbly.png"),
                 canvas, trayRect, jarRects, jarCounts,
                 remTxt, timeTxt, scoreTxt,
+                tutOverlay,
                 resOverlay.gameObject, resTitle, resDetail, resBtn);
 
             string scenePath = $"{ScenesDir}/{SceneNames.MG3_CellSort}.unity";

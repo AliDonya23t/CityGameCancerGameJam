@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using CancerGame.Core;
 using CancerGame.Localization;
+using CancerGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -28,10 +29,11 @@ namespace CancerGame.Minigames.MG5
         [SerializeField] private Image[] leftArrows = new Image[6];
         [SerializeField] private Image[] rightArrows = new Image[6];
 
-        [Header("HUD")]
+        [Header("HUD & Tutorial")]
         [SerializeField] private TMP_Text stageText;
         [SerializeField] private TMP_Text mistakesText;
         [SerializeField] private TMP_Text instructionText;
+        [SerializeField] private MinigameTutorialOverlay tutorialOverlay;
         [SerializeField] private GameObject resultOverlay;
         [SerializeField] private TMP_Text resultTitleText;
         [SerializeField] private TMP_Text resultDetailText;
@@ -42,6 +44,13 @@ namespace CancerGame.Minigames.MG5
         private static readonly Color CellWrongColor = new Color(0.90f, 0.38f, 0.30f, 1f);
         private static readonly Color ArrowOffColor = new Color(0.28f, 0.34f, 0.42f, 0.65f);
         private static readonly Color ArrowLitColor = new Color(1.00f, 0.84f, 0.24f, 1f);
+
+        private static readonly TutorialSlide[] FallbackSlides =
+        {
+            new TutorialSlide { title = "آشنایی با پرتودرمانی ۲", body = "در این مینی‌گیم پرتوها از ۴ طرف جدول ۶×۶ به یک خانه همگرا می‌شوند تا تومور دقیق هدف گرفته شود." },
+            new TutorialSlide { title = "به خاطر سپردن تقاطع‌ها", body = "در هر مرحله ۴ فلش اطراف جدول (بالا، پایین، چپ، راست) برای لحظه‌ای روشن می‌شوند؛ خانه‌ی محل تقاطع آن‌ها را به ترتیب لمس کن." },
+            new TutorialSlide { title = "۶ مرحله و دقت بالا", body = "تعداد خانه‌ها از ۱ به ۲ و ۴ می‌رسد. ۰ تا ۱ اشتباه تأثیر حداکثری، ۲ تا ۳ اشتباه متوسط و ۴+ ضعیف است." }
+        };
 
         private int _currentStageIndex;
         private int _mistakes;
@@ -55,6 +64,7 @@ namespace CancerGame.Minigames.MG5
             Button[] buttons, Image[] cellImgs,
             Image[] topA, Image[] botA, Image[] leftA, Image[] rightA,
             TMP_Text stgTxt, TMP_Text misTxt, TMP_Text instTxt,
+            MinigameTutorialOverlay tutOverlay,
             GameObject resOverlay, TMP_Text resTitle, TMP_Text resDetail, Button resBtn)
         {
             gridButtons = buttons;
@@ -66,6 +76,7 @@ namespace CancerGame.Minigames.MG5
             stageText = stgTxt;
             mistakesText = misTxt;
             instructionText = instTxt;
+            tutorialOverlay = tutOverlay;
             resultOverlay = resOverlay;
             resultTitleText = resTitle;
             resultDetailText = resDetail;
@@ -113,7 +124,15 @@ namespace CancerGame.Minigames.MG5
 
             ResetAllVisuals();
             UpdateHud();
-            StartStage(0);
+
+            if (tutorialOverlay != null)
+            {
+                tutorialOverlay.Show(MinigameId.MG5_BeamGrid, FallbackSlides, () => StartStage(0));
+            }
+            else
+            {
+                StartStage(0);
+            }
         }
 
         private void StartStage(int stageIdx)

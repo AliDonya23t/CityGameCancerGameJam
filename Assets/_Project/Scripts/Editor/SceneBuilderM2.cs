@@ -488,6 +488,94 @@ namespace CancerGame.Editor
             return btn;
         }
 
+        /// <summary>
+        /// Builds the standardized auto-opening pre-minigame slide tutorial modal with Next, Back, and Skip controls.
+        /// Optional dual-handle icon row is displayed on slide 2 (used by MG4 Mirror Light).
+        /// </summary>
+        public static MinigameTutorialOverlay CreateTutorialOverlay(
+            Transform safeRoot, Sprite rounded,
+            Sprite optBlueIcon = null, string optBlueLabel = null,
+            Sprite optYellowIcon = null, string optYellowLabel = null)
+        {
+            var overlay = CreatePanel(safeRoot, "TutorialOverlay", new Color(0.06f, 0.09f, 0.14f, 0.80f), null);
+            StretchFull(overlay);
+
+            var card = CreatePanel(overlay, "TutorialCard", CardBg, rounded);
+            SetAnchors(card, 0.06f, 0.18f, 0.94f, 0.84f);
+
+            var accent = CreatePanel(card, "AccentBar", PrimaryTeal, rounded);
+            SetAnchors(accent, 0.05f, 0.935f, 0.95f, 0.965f);
+
+            TMP_Text counterTxt = CreatePersianText(card, "SlideCounterText", "آموزش ۱ از ۳", 28, true, PrimaryTeal, TextAlignmentOptions.Right,
+                0.42f, 0.845f, 0.94f, 0.92f);
+
+            Button skipBtn = CreateButton(card, "SkipButton", "رد کردن", SoftBorder, SoftSlate, 28, rounded,
+                0.05f, 0.845f, 0.36f, 0.92f);
+
+            TMP_Text titleTxt = CreatePersianText(card, "SlideTitleText", "راهنمای مینی‌گیم", 40, true, SoftSlate, TextAlignmentOptions.Center,
+                0.06f, 0.72f, 0.94f, 0.835f);
+
+            bool hasVisualRow = optBlueIcon != null || optYellowIcon != null;
+            float bodyMinY = hasVisualRow ? 0.435f : 0.22f;
+            TMP_Text bodyTxt = CreatePersianText(card, "SlideBodyText", "", 31, false, MutedSlate, TextAlignmentOptions.Center,
+                0.07f, bodyMinY, 0.93f, 0.71f);
+
+            GameObject visualRowObj = null;
+            if (hasVisualRow)
+            {
+                var visualRow = CreatePanel(card, "HandleVisualRow", Color.clear, null);
+                SetAnchors(visualRow, 0.05f, 0.195f, 0.95f, 0.425f);
+                visualRowObj = visualRow.gameObject;
+
+                if (optBlueIcon != null)
+                {
+                    var blueBox = CreatePanel(visualRow, "BlueHandleBox", new Color(0.89f, 0.94f, 0.99f, 1f), rounded);
+                    SetAnchors(blueBox, 0.52f, 0.04f, 0.99f, 0.96f);
+
+                    var iconObj = new GameObject("BlueIcon", typeof(RectTransform), typeof(Image));
+                    iconObj.transform.SetParent(blueBox, false);
+                    SetAnchors(iconObj.GetComponent<RectTransform>(), 0.28f, 0.42f, 0.72f, 0.94f);
+                    var iconImg = iconObj.GetComponent<Image>();
+                    iconImg.sprite = optBlueIcon;
+                    iconImg.preserveAspect = true;
+
+                    CreatePersianText(blueBox, "BlueLabel", optBlueLabel ?? "دستگیره آبی: بالا و پایین در ردیف", 23, true,
+                        new Color(0.11f, 0.36f, 0.66f, 1f), TextAlignmentOptions.Center,
+                        0.04f, 0.04f, 0.96f, 0.40f);
+                }
+
+                if (optYellowIcon != null)
+                {
+                    var yellowBox = CreatePanel(visualRow, "YellowHandleBox", new Color(0.99f, 0.96f, 0.85f, 1f), rounded);
+                    SetAnchors(yellowBox, 0.01f, 0.04f, 0.48f, 0.96f);
+
+                    var iconObj = new GameObject("YellowIcon", typeof(RectTransform), typeof(Image));
+                    iconObj.transform.SetParent(yellowBox, false);
+                    SetAnchors(iconObj.GetComponent<RectTransform>(), 0.28f, 0.42f, 0.72f, 0.94f);
+                    var iconImg = iconObj.GetComponent<Image>();
+                    iconImg.sprite = optYellowIcon;
+                    iconImg.preserveAspect = true;
+
+                    CreatePersianText(yellowBox, "YellowLabel", optYellowLabel ?? "دستگیره زرد: چرخش حول آینه", 23, true,
+                        new Color(0.58f, 0.38f, 0.04f, 1f), TextAlignmentOptions.Center,
+                        0.04f, 0.04f, 0.96f, 0.40f);
+                }
+
+                visualRowObj.SetActive(false);
+            }
+
+            Button prevBtn = CreateButton(card, "PrevButton", "قبلی", SoftBorder, SoftSlate, 32, rounded,
+                0.06f, 0.05f, 0.36f, 0.165f);
+            Button nextBtn = CreateButton(card, "NextButton", "صفحه‌ی بعد", PrimaryTeal, Color.white, 36, rounded,
+                0.40f, 0.05f, 0.94f, 0.165f);
+            TMP_Text nextLbl = nextBtn.GetComponentInChildren<TMP_Text>();
+
+            var tutComp = overlay.gameObject.AddComponent<MinigameTutorialOverlay>();
+            tutComp.WireReferences(counterTxt, titleTxt, bodyTxt, visualRowObj, prevBtn, nextBtn, nextLbl, skipBtn);
+            overlay.gameObject.SetActive(false);
+            return tutComp;
+        }
+
         public static void StretchFull(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;

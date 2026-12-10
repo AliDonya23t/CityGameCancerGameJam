@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CancerGame.Core;
 using CancerGame.Input;
 using CancerGame.Localization;
+using CancerGame.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,9 +12,8 @@ namespace CancerGame.Minigames.MG4
 {
     /// <summary>
     /// MG4: 5-Rail Vertical Mirror & Radiation Light Puzzle.
-    /// Each of 5 mirrors slides vertically on its own rail and rotates via drag-and-drop handle.
-    /// Healthy cells block the beam; multiple valid routes (2-3) reach the bottom cancer target.
-    /// Time-based tiers: <=30s Max, 30..70s Medium, >70s Weak.
+    /// Uses clear dual-handle controls: Blue handle (↕) slides vertically on rail,
+    /// Yellow handle (↻) orbits around mirror to rotate angle.
     /// </summary>
     public class MirrorPuzzleManager : MonoBehaviour
     {
@@ -24,10 +24,14 @@ namespace CancerGame.Minigames.MG4
         [SerializeField] private Sprite healthyBlockerSprite;
         [SerializeField] private Sprite cancerTargetSprite;
         [SerializeField] private Sprite emitterArrowSprite;
+        [SerializeField] private Sprite blueMoveHandleSprite;
+        [SerializeField] private Sprite yellowRotateHandleSprite;
+        [SerializeField] private Sprite orbitRingSprite;
 
-        [Header("HUD")]
+        [Header("HUD & Overlays")]
         [SerializeField] private TMP_Text timerText;
         [SerializeField] private TMP_Text statusText;
+        [SerializeField] private MinigameTutorialOverlay tutorialOverlay;
         [SerializeField] private GameObject resultOverlay;
         [SerializeField] private TMP_Text resultTitleText;
         [SerializeField] private TMP_Text resultDetailText;
@@ -48,17 +52,25 @@ namespace CancerGame.Minigames.MG4
         private bool _draggingRotation;
         private Vector2 _dragStartWorld;
         private float _dragStartMirrorY;
-        private float _pressStartTime;
-        private bool _movedDuringPress;
 
         private float _elapsed;
+        private bool _waitingForTutorial = true;
         private bool _isFinished;
         private float _targetHoldTimer;
+
+        private static readonly TutorialSlide[] FallbackSlides =
+        {
+            new TutorialSlide { title = "پازل ۵ آینه و نور", body = "پرتو را با کمک ۵ آینه از میان سلول‌های سبزِ سالم به سلول سرطانی پایین برسان." },
+            new TutorialSlide { title = "دستگیره‌ی آبی (↕) و زرد (↻)", body = "دستگیره‌ی آبی وسط آینه فقط آن را در ردیف خودش بالا و پایین می‌برد؛ دستگیره‌ی زرد روی دایره‌ی نقطه‌چین حول آینه می‌چرخد و جهت نور را تنظیم می‌کند." },
+            new TutorialSlide { title = "قانون زمان و امتیاز", body = "هرچه سریع‌تر پرتو را به هدف برسانی امتیازت بالاتر است: زیر ۳۰ ثانیه حداکثری، ۳۰ تا ۷۰ ثانیه متوسط." }
+        };
 
         public void WireReferences(
             Sprite mirrorBar, Sprite circle, Sprite rectSp,
             Sprite healthySp, Sprite cancerSp, Sprite arrowSp,
+            Sprite blueHandle, Sprite yellowHandle, Sprite orbitRing,
             TMP_Text timeTxt, TMP_Text statTxt,
+            MinigameTutorialOverlay tutOverlay,
             GameObject resOverlay, TMP_Text resTitle, TMP_Text resDetail, Button resBtn)
         {
             mirrorBarSprite = mirrorBar;
@@ -67,8 +79,12 @@ namespace CancerGame.Minigames.MG4
             healthyBlockerSprite = healthySp;
             cancerTargetSprite = cancerSp;
             emitterArrowSprite = arrowSp;
+            blueMoveHandleSprite = blueHandle;
+            yellowRotateHandleSprite = yellowHandle;
+            orbitRingSprite = orbitRing;
             timerText = timeTxt;
             statusText = statTxt;
+            tutorialOverlay = tutOverlay;
             resultOverlay = resOverlay;
             resultTitleText = resTitle;
             resultDetailText = resDetail;
@@ -83,13 +99,23 @@ namespace CancerGame.Minigames.MG4
 
             BuildPuzzleArena();
             BuildBeamRenderer();
+            TraceAndRenderBeam();
             UpdateHud();
+
+            if (tutorialOverlay != null)
+            {
+                _waitingForTutorial = true;
+                tutorialOverlay.Show(MinigameId.MG4_Mirror, FallbackSlides, () => _waitingForTutorial = false);
+            }
+            else
+            {
+                _waitingForTutorial = false;
+            }
         }
 
         private void BuildPuzzleArena()
         {
-            // 1. Visual 5 Vertical Rails
-            Color railColor = new Color(0.28f, 0.36f, 0.46f, 0.45f);
+            Color railColor = new Color(0.28f, 0.36f, 0.46f, 0.48f);
             for (int i = 0; i < 5; i++)
             {
                 var rail = new GameObject($"Rail_{i}");
@@ -101,7 +127,6 @@ namespace CancerGame.Minigames.MG4
                 sr.sortingOrder = 0;
             }
 
-            // 2. Radiation Emitter at top of center rail (x = 0, y = 3.55), pointing DOWN
             var emObj = new GameObject("RadiationEmitter");
             emObj.transform.position = new Vector3(0f, 3.55f, 0f);
             emObj.transform.rotation = Quaternion.Euler(0f, 0f, 180f);
@@ -112,7 +137,6 @@ namespace CancerGame.Minigames.MG4
             emSr.sortingOrder = 4;
             _emitterTransform = emObj.transform;
 
-            // 3. Cancer Tumor Target at bottom of rail 3 (x = +1.0, y = -3.75)
             var tgtObj = new GameObject("CancerTarget");
             tgtObj.transform.position = new Vector3(1.0f, -3.75f, 0f);
             tgtObj.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
@@ -124,42 +148,41 @@ namespace CancerGame.Minigames.MG4
             tgtObj.AddComponent<RadiationTargetTag>();
             _targetTransform = tgtObj.transform;
 
-            // 4. Healthy Tissue Blockers (create 3 verified routes around blockers!)
             Vector2[] blockerPositions =
             {
-                new Vector2( 0.0f,  0.40f), // Blocks straight center shot
-                new Vector2( 1.0f,  1.60f), // Blocks upper rail 3
-                new Vector2( 1.0f, -1.65f), // Blocks lower rail 3 above target
-                new Vector2(-1.0f,  0.50f), // Blocks mid rail 1
-                new Vector2(-1.0f, -2.00f), // Blocks lower rail 1
+                new Vector2( 0.0f,  0.40f),
+                new Vector2( 1.0f,  1.60f),
+                new Vector2( 1.0f, -1.65f),
+                new Vector2(-1.0f,  0.50f),
+                new Vector2(-1.0f, -2.00f),
             };
 
             for (int i = 0; i < blockerPositions.Length; i++)
             {
                 var blk = new GameObject($"HealthyBlocker_{i}");
                 blk.transform.position = new Vector3(blockerPositions[i].x, blockerPositions[i].y, 0f);
-                blk.transform.localScale = new Vector3(0.62f, 0.62f, 1f);
+                blk.transform.localScale = new Vector3(0.60f, 0.60f, 1f);
                 var sr = blk.AddComponent<SpriteRenderer>();
                 sr.sprite = healthyBlockerSprite;
                 sr.sortingOrder = 3;
                 var col = blk.AddComponent<CircleCollider2D>();
-                col.radius = 0.46f;
+                col.radius = 0.45f;
                 blk.AddComponent<HealthyBlockerTag>();
             }
 
-            // 5. Five Mirrors (one per vertical rail, starting at solvable-challenging offsets)
             float[] startY = { 0.8f, -0.7f, 1.9f, -2.5f, -0.9f };
-            float[] startAngles = { -30f, 30f, 15f, -45f, 30f };
+            float[] startAngles = { -30f, 30f, 20f, -40f, 30f };
 
             for (int i = 0; i < 5; i++)
             {
                 var mObj = new GameObject($"MirrorRail_{i}");
                 var piece = mObj.AddComponent<MirrorRailPiece>();
-                piece.Init(i, _railX[i], startY[i], startAngles[i], mirrorBarSprite, circleSprite);
+                piece.Init(
+                    i, _railX[i], startY[i], startAngles[i],
+                    mirrorBarSprite, blueMoveHandleSprite, yellowRotateHandleSprite, orbitRingSprite, roundedRectSprite);
                 _mirrors.Add(piece);
             }
 
-            // Subtle glow marker where beam terminates / hits healthy blocker
             var glowObj = new GameObject("BeamHitGlow");
             glowObj.transform.localScale = new Vector3(0.32f, 0.32f, 1f);
             _hitGlowRenderer = glowObj.AddComponent<SpriteRenderer>();
@@ -186,10 +209,10 @@ namespace CancerGame.Minigames.MG4
 
         private void Update()
         {
-            if (_isFinished) return;
+            if (_isFinished || _waitingForTutorial) return;
 
             _elapsed += Time.deltaTime;
-            HandleMirrorPointerInput();
+            HandleDualHandleInput();
             bool hitTarget = TraceAndRenderBeam();
 
             if (hitTarget)
@@ -211,33 +234,31 @@ namespace CancerGame.Minigames.MG4
             UpdateHud();
         }
 
-        private void HandleMirrorPointerInput()
+        private void HandleDualHandleInput()
         {
             if (PointerInputHelper.WasPressedThisFrame)
             {
                 Vector2 wp = PointerInputHelper.GetWorldPosition(_cam);
                 _activeMirror = null;
                 _draggingRotation = false;
-                _movedDuringPress = false;
-                _pressStartTime = Time.time;
                 _dragStartWorld = wp;
 
-                // Prioritize rotation handle first, then mirror body
-                float bestDist = 0.72f;
+                // Compare exact distance to each Yellow Rotate Handle vs Blue Move Handle
+                float bestDist = 0.56f;
                 foreach (var m in _mirrors)
                 {
-                    float handleDist = Vector2.Distance(wp, m.HandleWorldPosition);
-                    if (handleDist < 0.48f)
+                    float yellowDist = Vector2.Distance(wp, m.YellowHandleWorldPos);
+                    if (yellowDist < bestDist)
                     {
+                        bestDist = yellowDist;
                         _activeMirror = m;
                         _draggingRotation = true;
-                        break;
                     }
 
-                    float bodyDist = Vector2.Distance(wp, m.transform.position);
-                    if (bodyDist < bestDist)
+                    float blueDist = Vector2.Distance(wp, m.BlueHandleWorldPos);
+                    if (blueDist < bestDist)
                     {
-                        bestDist = bodyDist;
+                        bestDist = blueDist;
                         _activeMirror = m;
                         _draggingRotation = false;
                     }
@@ -246,15 +267,12 @@ namespace CancerGame.Minigames.MG4
                 if (_activeMirror != null)
                 {
                     _dragStartMirrorY = _activeMirror.transform.position.y;
-                    _activeMirror.SetHighlight(true);
+                    _activeMirror.SetHighlight(!_draggingRotation, _draggingRotation);
                 }
             }
             else if (_activeMirror != null && PointerInputHelper.IsPressed)
             {
                 Vector2 wp = PointerInputHelper.GetWorldPosition(_cam);
-                if (Vector2.Distance(wp, _dragStartWorld) > 0.10f)
-                    _movedDuringPress = true;
-
                 if (_draggingRotation)
                 {
                     _activeMirror.SetAngleFromPointer(wp);
@@ -267,13 +285,7 @@ namespace CancerGame.Minigames.MG4
             }
             else if (_activeMirror != null && PointerInputHelper.WasReleasedThisFrame)
             {
-                // Quick tap on a mirror body rotates it by +15 deg for effortless fine tuning!
-                if (!_movedDuringPress && (Time.time - _pressStartTime) < 0.25f)
-                {
-                    _activeMirror.StepRotate(15f);
-                }
-
-                _activeMirror.SetHighlight(false);
+                _activeMirror.SetHighlight(false, false);
                 _activeMirror = null;
                 _draggingRotation = false;
             }
@@ -359,8 +371,8 @@ namespace CancerGame.Minigames.MG4
             if (!hitCancer && statusText != null)
             {
                 RtlTextMeshPro.SetPersianText(statusText, hitHealthy
-                    ? "پرتو به بافت سالم برخورد کرد؛ مسیر آینه‌ها را تغییر بده"
-                    : "آینه‌ها را بالا/پایین ببر و با دستگیره زرد بچرخان");
+                    ? "پرتو به بافت سالم برخورد کرد؛ مسیر را عوض کن"
+                    : "آبی (↕): بالا/پایین در ردیف | زرد (↻): چرخش جهت آینه");
             }
 
             return hitCancer;

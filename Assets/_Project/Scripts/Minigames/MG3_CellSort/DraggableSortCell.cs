@@ -52,7 +52,7 @@ namespace CancerGame.Minigames.MG3
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            if (_manager == null || _manager.IsFinished) return;
+            if (_manager == null || _manager.IsFinished || _manager.IsWaitingForTutorial) return;
             _isDragging = true;
             _returning = false;
             transform.SetAsLastSibling();
