@@ -2676,6 +2676,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1293488105}
   - component: {fileID: 1293488104}
+  - component: {fileID: 1293488107}
+  - component: {fileID: 1293488106}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2725,6 +2727,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1293488106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1293488103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efe9200f04ede5745ab39875f687c604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CancerGame.Runtime::CancerGame.UI.SceneFadeTransition
+  fadeDuration: 0.24
+--- !u!114 &1293488107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1293488103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3fb3a44a55bc9341b299a754837b9c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CancerGame.Runtime::CancerGame.Audio.AudioManager
 --- !u!1 &1339534380
 GameObject:
   m_ObjectHideFlags: 0
