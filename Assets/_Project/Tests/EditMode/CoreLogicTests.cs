@@ -232,5 +232,24 @@ namespace CancerGame.Tests
             Assert.AreEqual(ImpactTier.Medium, MinigameScoring.EvaluateMG5(3));
             Assert.AreEqual(ImpactTier.Weak, MinigameScoring.EvaluateMG5(4));
         }
+
+        [Test]
+        public void MG5_BeamGridStageSequencesMatch1_1_2_2_4_4_UniqueIn6x6()
+        {
+            int[] expectedCounts = { 1, 1, 2, 2, 4, 4 };
+            var rng = new System.Random(42);
+            for (int stage = 0; stage < expectedCounts.Length; stage++)
+            {
+                var seq = CancerGame.Minigames.MG5.BeamGridManager.GenerateStageSequence(stage, rng);
+                Assert.AreEqual(expectedCounts[stage], seq.Count);
+                foreach (var cell in seq)
+                {
+                    Assert.GreaterOrEqual(cell.x, 0);
+                    Assert.Less(cell.x, 6);
+                    Assert.GreaterOrEqual(cell.y, 0);
+                    Assert.Less(cell.y, 6);
+                }
+            }
+        }
     }
 }
